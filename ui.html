@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Multi-Turn Chat</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont;
+      background: radial-gradient(1200px 600px at 50% -10%, #1b245a, #070b18);
+      color: #fff;
+      padding: 24px;
+    }
+
+    .card {
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 26px;
+    }
+
+    .subtitle {
+      opacity: .75;
+      margin-bottom: 18px;
+    }
+
+    .session-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,.25);
+      color: white;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, #f2a13a, #d88924);
+      color: #111;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat {
+      margin-top: 14px;
+      background: rgba(0,0,0,.25);
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 260px;
+      max-height: 420px;
+      overflow-y: auto;
+      border: 1px solid rgba(255,255,255,.1);
+    }
+
+    .bubble {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+
+    .role {
+      font-size: 12px;
+      opacity: .6;
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Ecommerce Assistant Chatbot</h1>
+    <div class="subtitle">
+      Supports continuous conversation.
+    </div>
+
+    <div class="session-row">
+      <input id="sessionId" />
+      <button id="newSession">New</button>
+    </div>
+
+    <div id="chat" class="chat"></div>
+
+    <div class="input-row">
+      <input id="message" placeholder="Type message… e.g. order status 1024" />
+      <button id="send">Send</button>
+    </div>
+  </div>
+
+<script>
+  const API = "http://127.0.0.1:8000/chat";
+
+  function newSessionId() {
+    return "sess_" + Math.random().toString(16).slice(2);
+  }
+
+  const sessionInput = document.getElementById("sessionId");
+  const chat = document.getElementById("chat");
+
+  sessionInput.value = localStorage.session_id || newSessionId();
+  localStorage.session_id = sessionInput.value;
+
+  function addBubble(role, text) {
+    const div = document.createElement("div");
+    div.className = "bubble";
+    div.innerHTML = `<div class="role">${role}</div>${text}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  async function sendMessage(text) {
+    addBubble("user", text);
+
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        session_id: sessionInput.value,
+        message: text
+      })
+    });
+
+    const data = await res.json();
+    addBubble("assistant", data.answer || "(no response)");
+  }
+
+  document.getElementById("send").onclick = () => {
+    const input = document.getElementById("message");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    sendMessage(text);
+  };
+
+  document.getElementById("message").addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("send").click();
+  });
+
+  document.getElementById("newSession").onclick = () => {
+    sessionInput.value = newSessionId();
+    localStorage.session_id = sessionInput.value;
+    chat.innerHTML = "";
+    addBubble("system", "New session started.");
+  };
+</script>
+</body>
+</html>

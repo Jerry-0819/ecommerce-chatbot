@@ -1,0 +1,4 @@
+core
+infra
+services
+tools
