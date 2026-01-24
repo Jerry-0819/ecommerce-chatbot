@@ -1,0 +1,57 @@
+############################
+# Python
+############################
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+
+############################
+# Virtual Environments
+############################
+venv/
+.env/
+.env.*
+.venv/
+
+############################
+# Logs
+############################
+logs/
+*.log
+
+############################
+# Local / Generated Data
+############################
+data/memory.json
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+############################
+# FAISS / Vector Stores
+############################
+*.faiss
+*.index
+
+############################
+# OS / Editor
+############################
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+############################
+# Docker (local overrides only)
+############################
+docker-compose.override.yml
+
+############################
+# Build / Packaging
+############################
+build/
+dist/
+*.egg-info/
